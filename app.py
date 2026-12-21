@@ -1,6 +1,6 @@
 import streamlit as st
 from advisor import ask_advisor
-from data_store import save_purchase, load_purchases, init_db
+from data_store import save_purchase, load_purchases, init_db, set_monthly_limit
 from reports import generate_report
 from limits import check_spending_limits, get_upcoming_bills, get_price_watch_alerts
 from PIL import Image
@@ -13,6 +13,16 @@ st.title("🧠💸 SpendMind")
 
 # Initialize DB
 init_db()
+
+with st.sidebar.expander("Monthly category budget"):
+    budget_category = st.text_input("Category as logged").strip()
+    budget = st.number_input("Monthly limit (₹)", min_value=0.0)
+    if st.button("Set budget"):
+        if budget_category and budget > 0:
+            set_monthly_limit(budget_category, budget)
+            st.success("Budget saved")
+        else:
+            st.warning("Enter a category and positive limit.")
 
 # Display alerts
 for warn in check_spending_limits():
@@ -33,8 +43,8 @@ if menu == "Log Purchase":
     need_or_want = st.radio("Is this a...", ["Need", "Want"])
     notes = st.text_area("Notes (optional, tags like #food #emotional)")
     is_recurring = st.checkbox("Is this a recurring expense?")
-    track_price = st.checkbox("Track this item's price?")
-    price_watch = st.number_input("Target price to watch (optional)", min_value=0.0, format="%.2f") if track_price else None
+    track_price = st.checkbox("Compare saved price with a target?")
+    price_watch = st.number_input("Target price", min_value=0.0, format="%.2f") if track_price else None
 
     if st.button("💾 Save Purchase"):
         if item and price > 0:
@@ -49,9 +59,13 @@ elif menu == "Ask Advisor":
     if st.button("🧠 Ask SpendMind"):
         if user_input:
             with st.spinner("Thinking..."):
-                reply = ask_advisor(user_input)
+                try:
+                    reply = ask_advisor(user_input)
+                except Exception:
+                    st.warning("Advisor unavailable. Check the model and key or try later.")
+                    st.stop()
             st.markdown("### SpendMind says:")
-            st.success(reply)
+            st.write(reply)
         else:
             st.warning("Please describe the item and your reason for buying it.")
 

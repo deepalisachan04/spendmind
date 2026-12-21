@@ -40,7 +40,7 @@ def save_purchase(item, price, category, mood, need_or_want, notes, is_recurring
 def load_purchases():
     conn = sqlite3.connect(DB)
     cursor = conn.cursor()
-    cursor.execute("SELECT item, price, category, mood, need_or_want, notes, is_recurring, price_watch, timestamp FROM purchases")
+    cursor.execute("SELECT item, price, category, mood, need_or_want, notes, is_recurring, price_watch, timestamp FROM purchases ORDER BY timestamp ASC, id ASC")
     rows = cursor.fetchall()
     conn.close()
     keys = ["item", "price", "category", "mood", "need_or_want", "notes", "is_recurring", "price_watch", "timestamp"]

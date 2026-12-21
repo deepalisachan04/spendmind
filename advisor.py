@@ -1,31 +1,29 @@
 import os
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.messages import HumanMessage
 from data_store import load_purchases
 
-load_dotenv()
 
-llm = ChatGoogleGenerativeAI(
-    google_api_key=os.getenv("GOOGLE_API_KEY"),
-    model="models/gemini-1.5-pro-latest",  
-    temperature=0.6
-)
+def spending_context(purchases):
+    """Rows arrive in ascending timestamp and ID order."""
+    recent = purchases[-5:]
+    total = sum(p["price"] for p in recent)
+    needs = sum(p["need_or_want"] == "Need" for p in purchases)
+    wants = sum(p["need_or_want"] == "Want" for p in purchases)
+    return (f"Last {len(recent)} purchases: ₹{total:.2f}. "
+            f"All purchases: {needs} needs, {wants} wants.")
+
 
 def ask_advisor(user_input):
-    purchases = load_purchases()
-    recent_spending = sum(p["price"] for p in purchases[-5:])
-    need_want_ratio = calculate_need_want_ratio(purchases)
+    from dotenv import load_dotenv
+    load_dotenv()
+    key = os.getenv("GOOGLE_API_KEY")
+    model = os.getenv("GEMINI_MODEL")
+    if not key or not model:
+        return "Set GOOGLE_API_KEY and GEMINI_MODEL to enable the advisor."
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    from langchain_core.messages import HumanMessage
 
-    context = f"Recent spending: ₹{recent_spending:.2f}. Need/Want ratio: {need_want_ratio:.2f}."
-    full_prompt = f"{context}\nUser is considering: {user_input}\nGive clear, practical advice on whether they should buy it or wait."
-
-    response = llm.invoke([HumanMessage(content=full_prompt)])
-    return response.content
-
-def calculate_need_want_ratio(purchases):
-    if not purchases:
-        return 1.0
-    needs = sum(1 for p in purchases if p["need_or_want"] == "Need")
-    wants = sum(1 for p in purchases if p["need_or_want"] == "Want")
-    return needs / wants if wants else needs
+    context = spending_context(load_purchases())
+    prompt = (f"{context}\nPurchase under consideration: {user_input}\n"
+              "Explain the trade-offs of buying now or waiting.")
+    llm = ChatGoogleGenerativeAI(google_api_key=key, model=model, temperature=0.6)
+    return llm.invoke([HumanMessage(content=prompt)]).content

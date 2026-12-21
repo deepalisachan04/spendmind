@@ -1,7 +1,6 @@
 # limits.py
 from datetime import datetime
 from collections import defaultdict
-import streamlit as st
 from data_store import load_purchases, get_monthly_limits
 
 def check_spending_limits():
@@ -40,6 +39,6 @@ def get_price_watch_alerts():
     purchases = load_purchases()
     alerts = []
     for p in purchases:
-        if p["price_watch"] and p["price"] > p["price_watch"]:
-            alerts.append(f"📉 {p['item']} may have dropped below ₹{p['price_watch']} — current logged: ₹{p['price']}")
+        if p["price_watch"] is not None and p["price"] > p["price_watch"]:
+            alerts.append(f"📉 {p['item']} saved price exceeds target of ₹{p['price_watch']} — saved: ₹{p['price']}")
     return alerts

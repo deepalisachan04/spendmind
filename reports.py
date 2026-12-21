@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 from datetime import datetime
-from openpyxl.workbook import Workbook
+from io import BytesIO
 
 def generate_report(purchases):
     df = pd.DataFrame(purchases)
@@ -32,17 +32,17 @@ def generate_report(purchases):
             (filtered_df["timestamp"].dt.date <= date_range[1])
         ]
     if note_keyword:
-        filtered_df = filtered_df[filtered_df["notes"].str.contains(note_keyword, case=False, na=False)]
+        filtered_df = filtered_df[filtered_df["notes"].str.contains(note_keyword, case=False, na=False, regex=False)]
 
     st.write("### 📊 Filtered Results")
     st.dataframe(filtered_df)
 
     # Export Option
     if not filtered_df.empty:
-        excel_file = "filtered_report.xlsx"
-        filtered_df.to_excel(excel_file, index=False)
-        with open(excel_file, "rb") as f:
-            st.download_button("📥 Export to Excel", f, file_name=excel_file)
+        buffer = BytesIO()
+        filtered_df.to_excel(buffer, index=False, engine="openpyxl")
+        st.download_button("Export to Excel", buffer.getvalue(),
+                           file_name="filtered_report.xlsx")
 
     st.write("### 📅 Total Spend by Month")
     spend_by_month = filtered_df.groupby(filtered_df["timestamp"].dt.to_period("M"))["price"].sum()

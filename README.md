@@ -10,7 +10,7 @@ SpendMind is a smart, personal finance assistant powered by AI. Track your expen
 ### 🔍 Smart Expense Logging
 - Log purchases with category, mood, and need/want flags
 - Tag purchases with notes (e.g., #food, #gadget)
-- Recurring expense and price-watch support
+- Recurring expense and saved price comparisons
 
 ### 📊 Monthly Reports
 - Visual analytics (bar charts, filters, summaries)
@@ -20,12 +20,12 @@ SpendMind is a smart, personal finance assistant powered by AI. Track your expen
 
 ### 🧠 Ask the AI
 - Describe what you want to buy and get smart advice
-- AI uses past spending patterns + mood to help you decide
+- Gemini receives your question, the latest five purchases’ total and overall need and want counts.
 
 ### 🔔 Warnings & Reminders
 - Spending limit alerts (per category)
 - Upcoming recurring bill reminders
-- Price drop alerts for tracked items
+- Compare saved prices with targets. No live prices are fetched.
 
 ### 🧾 Receipt OCR
 - Upload a receipt image
@@ -100,7 +100,7 @@ cd spendmind
 pip install -r requirements.txt
 ```
 
-### 3. Install Tesseract OCR
+### 3. Install Tesseract OCR for receipt scanning only
 
 #### On Ubuntu/Debian
 ```bash
@@ -117,13 +117,14 @@ brew install tesseract
 
 ---
 
-### 4. Set Up API Key
+### 4. Optional advisor setup
 
 1. Copy the `.env.example` file to `.env`
 2. Add your Google Gemini API Key:
 
 ```
 GOOGLE_API_KEY=your_api_key_here
+GEMINI_MODEL=your_available_model_id
 ```
 
 ---
@@ -136,6 +137,10 @@ streamlit run app.py
 
 ---
 
+
+## Quick check
+
+Run `python -m unittest test_spending`. Start the app without a key, set a Books budget of ₹400 and log a ₹500 book with a ₹450 target. Open Monthly Report and verify the budget warning and target comparison.
 
 ## 🛡 Security Note
 
@@ -172,4 +177,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
