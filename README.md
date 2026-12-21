@@ -1,6 +1,10 @@
 
 # 🧠💸 SpendMind - Your AI Spending Advisor
 
+**[Open SpendMind on Render](https://deepali-spendmind.onrender.com)**
+
+Try logging a sample purchase, filtering the monthly report or scanning a fictional receipt. The hosted ledger is temporary and isolated to your session. Use sample data only. Gemini features are disabled on this public deployment. The free service can take about a minute to wake up.
+
 **[Try the browser demo with a sample monthly budget](https://deepali-sachan-projects.lushjaguar512.chatgpt.site/#spendmind)**
 
 SpendMind is a smart, personal finance assistant powered by AI. Track your expenses, get personalized buying advice, set budgets, upload receipts, and more — all in a clean, Streamlit-powered web interface.
