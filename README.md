@@ -1,6 +1,8 @@
 
 # 🧠💸 SpendMind - Your AI Spending Advisor
 
+**[Try the browser demo with a sample monthly budget](https://deepali-sachan-projects.lushjaguar512.chatgpt.site/#spendmind)**
+
 SpendMind is a smart, personal finance assistant powered by AI. Track your expenses, get personalized buying advice, set budgets, upload receipts, and more — all in a clean, Streamlit-powered web interface.
 
 ---
