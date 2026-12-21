@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 from advisor import ask_advisor
 from data_store import save_purchase, load_purchases, init_db, set_monthly_limit
@@ -10,6 +11,13 @@ import pandas as pd
 
 st.set_page_config(page_title="SpendMind - Your AI Spending Advisor", layout="wide")
 st.title("🧠💸 SpendMind")
+
+if os.getenv("SPENDMIND_PUBLIC_DEMO") == "1":
+    st.caption("Public demo • Use sample data only. Each session has a temporary ledger.")
+    if st.sidebar.button("Clear session ledger"):
+        db = st.session_state.pop("_ledger", None)
+        if db is not None:
+            db.close()
 
 # Initialize DB
 init_db()
@@ -92,8 +100,15 @@ elif menu == "Upload Receipt":
     st.subheader("🧾 Upload Receipt Image")
     uploaded = st.file_uploader("Upload Image", type=["png", "jpg", "jpeg"])
     if uploaded:
-        img = Image.open(uploaded)
-        st.image(img, caption="Uploaded Receipt", use_column_width=True)
-        with st.spinner("Reading text..."):
-            text = pytesseract.image_to_string(img)
-        st.text_area("🧾 Extracted Text", value=text, height=200)
+        try:
+            with Image.open(uploaded) as img:
+                if img.width * img.height > 12_000_000:
+                    st.warning("Choose an image under 12 megapixels.")
+                    st.stop()
+                img.thumbnail((2000, 2000))
+                st.image(img, caption="Uploaded receipt")
+                with st.spinner("Reading text..."):
+                    text = pytesseract.image_to_string(img, timeout=15)
+                st.text_area("Extracted text", value=text, height=200)
+        except (OSError, ValueError, RuntimeError, Image.DecompressionBombError):
+            st.warning("Unable to read this receipt. Try a clear, smaller JPEG or PNG.")
