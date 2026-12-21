@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: deepali-spendmind
+    runtime: docker
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /_stcore/health
